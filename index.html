@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>هدية صغيرة ليكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;--ink:#f3f9ff;--box:#c8243c;--rib:#ffd35a;--bg-x:0px;--bg-y:0px;--bg-url:none}
+*{box-sizing:inherit}
+html{scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Tajawal,sans-serif;text-align:center;position:relative;overflow-x:hidden;background-color:#0f2238}
+.moving-bg{position:fixed;inset:-40px;z-index:-2;pointer-events:none;background-image:radial-gradient(circle at 20% 20%,rgba(255,211,90,.14),transparent 45%),radial-gradient(circle at 80% 30%,rgba(200,36,60,.18),transparent 50%),var(--bg-url);background-size:cover;background-position:center;transform:translate3d(var(--bg-x),var(--bg-y),0) scale(1.06);transition:transform .08s linear;will-change:transform}
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.container{max-width:780px;margin:0 auto;padding:32px 20px 64px;position:relative;z-index:1}
+.intro-message{background:rgba(10,22,38,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:22px 24px;margin-bottom:32px;line-height:1.9;font-size:1.05rem;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.intro-message p{margin:0 0 10px}
+.intro-message p:last-child{margin-bottom:0;font-weight:700;color:var(--rib)}
+h1{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(2rem,5vw,3.2rem);margin:12px 0 24px;font-weight:400;text-shadow:0 4px 16px rgba(0,0,0,.35)}
+.gift-btn{appearance:none;border:0;cursor:pointer;background:var(--box);color:var(--ink);font-family:Tajawal,sans-serif;font-weight:700;font-size:1.1rem;padding:14px 28px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 3px var(--rib);transition:transform .18s ease,filter .18s ease}
+.gift-btn:hover{transform:translateY(-2px) scale(1.02);filter:brightness(1.06)}
+.gift-btn:active{transform:translateY(1px) scale(.99)}
+.surprise-box{margin-top:24px;font-size:1.25rem;min-height:2em}
+@media(max-width:480px){.container{padding:20px 14px 48px}.intro-message{padding:18px 16px;font-size:1rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.moving-bg{transition:none}}
+</style>
+</head>
+<body>
+<div class="moving-bg" aria-hidden="true"></div>
+<canvas id="snowCanvas" aria-hidden="true"></canvas>
+<main class="container">
+<section class="intro-message" aria-label="رسالة ترحيبية">
+<p>أهلاً بكم مع بداية فصل الشتاء، حيث تلتقي برودة الأجواء بدفء المشاعر والأمل.</p>
+<p>مع اقتراب موسم الكريسماس، نتمنى لكم أياماً عامرة بالسكينة والبهجة والسلام.</p>
+<p>في موقعنا، نحرص دائماً على أن نشارككم هذه اللحظات المميزة بكل محبة وتقدير.</p>
+<p>شكراً لثقتكم وكونكم جزءاً غالياً من مجتمعنا الرائع طوال هذا العام.</p>
+<p>شتاءً دافئاً وأعياداً سعيدة مقدماً، ونتمنى لكم تجربة تصفح ممتعة ومشرقة!</p>
+</section>
+<h1>هدية صغيرة ليكم</h1>
+<button class="gift-btn" id="openGiftBtn" type="button">افتح الهدية</button>
+<div class="surprise-box" id="surpriseBox" aria-live="polite"></div>
+</main>
+<script>
+(() => {
+const root=document.documentElement;let targetX=0,targetY=0,scrollOffset=0,currentX=0,currentY=0,wind=0;
+const updateTarget=(clientX,clientY)=>{const w=window.innerWidth||1,h=window.innerHeight||1;const normX=(clientX/w-.5)*2,normY=(clientY/h-.5)*2;targetX=-normX*28;targetY=-normY*22;wind=normX*1.4};
+window.addEventListener("pointermove",e=>updateTarget(e.clientX,e.clientY),{passive:true});
+window.addEventListener("touchmove",e=>{if(e.touches&&e.touches[0])updateTarget(e.touches[0].clientX,e.touches[0].clientY)},{passive:true});
+window.addEventListener("scroll",()=>{scrollOffset=-(window.scrollY||0)*.12},{passive:true});
+const canvas=document.getElementById("snowCanvas"),ctx=canvas.getContext("2d");let width=0,height=0,flakes=[];
+const resizeCanvas=()=>{width=canvas.width=window.innerWidth;height=canvas.height=window.innerHeight};
+const createFlake=(randomY=true)=>({x:Math.random()*width,y:randomY?Math.random()*height:-10,r:Math.random()*2.8+1.2,speedY:Math.random()*1.2+.6,drift:Math.random()*.8-.4,alpha:Math.random()*.6+.35});
+const initSnow=()=>{resizeCanvas();const count=Math.min(90,Math.floor(width*height/14000));flakes=Array.from({length:count},()=>createFlake(true))};
+window.addEventListener("resize",resizeCanvas);initSnow();
+const animate=()=>{currentX+=(targetX-currentX)*.12;currentY+=(targetY+scrollOffset-currentY)*.12;root.style.setProperty("--bg-x",`${currentX.toFixed(2)}px`);root.style.setProperty("--bg-y",`${currentY.toFixed(2)}px`);ctx.clearRect(0,0,width,height);for(const f of flakes){f.y+=f.speedY;f.x+=f.drift+wind;if(f.y>height+10){f.y=-10;f.x=Math.random()*width}if(f.x>width+10)f.x=-10;if(f.x< -10)f.x=width+10;ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${f.alpha})`;ctx.fill()}requestAnimationFrame(animate)};
+requestAnimationFrame(animate);
+const openGiftBtn=document.getElementById("openGiftBtn"),surpriseBox=document.getElementById("surpriseBox");
+openGiftBtn.addEventListener("click",()=>{surpriseBox.textContent="🎁 مفاجأة!";try{const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){const audioCtx=new AudioCtx(),osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type="triangle";osc.frequency.setValueAtTime(320,audioCtx.currentTime);osc.frequency.exponentialRampToValueAtTime(760,audioCtx.currentTime+.18);osc.frequency.exponentialRampToValueAtTime(240,audioCtx.currentTime+.42);gain.gain.setValueAtTime(.15,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.45);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.45)}}catch(_){}});
+})();
+</script>
+</body>
+</html>
